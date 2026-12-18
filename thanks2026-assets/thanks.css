@@ -82,6 +82,8 @@ form { width: min(100%, clamp(35rem,44.5vw,45rem)); margin: clamp(1.85rem,2.65vw
 .help { margin-top: 1.15rem; color: #4d6986; font-size: .96rem; letter-spacing: -.02em; font-weight: 490 }
 .tag-preview { color: #164985; font-weight: 670; overflow-wrap: anywhere; word-break: break-all }
 .help.error { color: #a32a36; font-weight: 650 }
+.quota { display:inline-block; white-space:nowrap; color:#28548b; font-weight:680; margin-inline:.42rem; font-variant-numeric:tabular-nums }
+.composer button:disabled { cursor:default }
 .offline { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; padding: .65rem; gap: .8rem; color: #97422f }
 .offline button { text-decoration: underline; text-underline-offset: .2em }
 
@@ -94,6 +96,10 @@ h2 svg { color: #4086f6; width: 1.69rem; height: 1.69rem; stroke-width: 2.2 }
 .counter { color: var(--blue); font-size: 1.23rem; font-weight: 700; letter-spacing: -.035em; white-space: nowrap }
 .switches { gap: 1.2rem; color: var(--muted) }
 .shuffle,.sort { height: 2.6rem; font-weight: 580; font-size: .9375rem; white-space: nowrap }
+.sort { position: relative; display: inline-flex; align-items: center; gap: .4rem; letter-spacing: -.025em }
+.sort select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem }
+.sort:hover { color: var(--blue) }
+.sort:focus-within { outline: 2px solid var(--blue); outline-offset: .2rem; border-radius: .35rem }
 .views { border-radius: 3rem; background: #f1f5fa; padding: .23rem; gap: .18rem }
 .views button { height: 2.1rem; width: 2.55rem; color: #667f9c; border-radius: 3rem; flex: none }
 .views button[aria-pressed=true] { background: white; color: var(--blue); box-shadow: 0 1px 5px #28518024 }
@@ -121,9 +127,17 @@ h2 svg { color: #4086f6; width: 1.69rem; height: 1.69rem; stroke-width: 2.2 }
 .word svg { position: absolute; right: -.92rem; top: -.58rem; border-radius: 50%; background: var(--blue); color: white; padding: 1px }
 .real { row-gap: 1rem; margin-block: 2rem 4.25rem; padding: 1rem 0 }
 .real .word { font-size: clamp(1rem, calc(var(--size) * min(.0625rem, .18vw)), 3.5rem) }
+.cloud.circle { position: relative; display: block; padding: 0; margin-block: 2.5rem 3rem }
+.cloud.circle .word {
+  position: absolute; width: max-content; max-width: calc(100% - .5rem);
+  transform: none; min-height: 1.9rem;
+}
+.circle .word:hover { z-index: 1; transform: translateY(-2px) }
+.circle .word > span:first-child { overflow-wrap: anywhere; min-width: 0 }
 .real .word span, .record span, dialog li span, dialog strong, .tag-name, .toast {
   word-break: break-all; min-width: 0;
 }
+.tag-prefix { font-size: .8em; opacity: .7; vertical-align: .06em; margin-right: .05em }
 .word .frequency,.record .frequency { flex: none }
 .frequency { color: #526f98; font-size: 1rem; line-height: 1.5; letter-spacing: -.02em }
 .word .frequency { align-self: flex-start; margin-top: .32em; font-weight: 650; font-size: .9rem; background: #edf4ff; color: #375f97; border-radius: 1rem; min-width: 1.45rem; padding: 0 .35rem }
@@ -281,7 +295,16 @@ dialog small,.panel-status:not(:empty) { display: block; text-align: center; col
 .scope .sample-label { font-size: .875rem }
 .empty-board { margin: 3.5rem auto 2rem; text-align: center; color: var(--muted); font-size: 1.03rem }
 .empty-board button { margin-top: 1.15rem; height: 2.85rem; font-size: 1rem }
-footer { display: flex; justify-content: center; align-items: center; gap: 1.1rem }
+footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem 1.1rem }
+.visitors { display:inline-flex; align-items:center; gap:.3rem; font-size:.92rem; font-weight:560; color:#62758e }
+.restricted { margin: 2rem auto; padding: 1.25rem; border-radius: 1.1rem; background: #f5f8fc; color: #465f7d }
+.restricted h3 { display:flex; align-items:center; gap:.4rem; font-size:1.03rem; margin:0 }
+.restricted h3 span { color:var(--blue) }
+.restricted p { margin:.35rem 0 .8rem; font-size:.92rem }
+.restricted div { display:flex; flex-wrap:wrap; gap:.5rem }
+.restricted button { max-width:100%; background:white; border:1px solid var(--line); border-radius:1.2rem; padding:.45rem .85rem; white-space:nowrap }
+.restricted button > span { white-space:normal; word-break:break-all; text-align:left }
+.restricted button svg { flex:none; color:#b63e50 }
 .admin-link { gap: .35rem; color: #62758e; font-size: .92rem; font-weight: 560; min-height: 2.75rem }
 .admin-form { width: 100%; margin: 1.5rem 0 0 }
 .admin-form label { display: block; font-size: .95rem; font-weight: 630; margin: 0 0 .4rem }
@@ -310,10 +333,18 @@ footer { display: flex; justify-content: center; align-items: center; gap: 1.1re
   .shuffle span { display: inline }
   .sort,.shuffle { font-size: .92rem }
   .cloud { margin-top: 1rem }
+  .cloud.circle { margin-block: 1.45rem 2rem }
+  .circle[data-dense] .word {
+    font-size: clamp(.9rem, calc(var(--size) * .135vw), 3rem);
+    min-height: 1.35rem; line-height: 1.16; gap: .22rem;
+  }
+  .circle[data-dense] .frequency { margin-top: 0; min-width: 1.1rem; padding: 0 .2rem; font-size: .73rem }
   .admin-bar { flex-wrap: wrap; gap: .6rem }
   .admin-bar span { width: 100%; order: 3 }
 }
 @media (max-width: 375px) {
+  footer { column-gap: .65rem; font-size: .86rem }
+  footer .visitors,footer .admin-link { font-size:.84rem }
   .scope button svg { display: none }
   .scope button { font-size: .93rem }
   .actions button { padding-inline: .55rem; font-size: 1rem }
